@@ -95,6 +95,37 @@ namespace LightBillingTests.Services
             Assert.ThrowsAsync<AddressConflict>(async () => await _service.Create(dto));
         }
 
+        [Test]
+        public async Task JournalTracksChangesAndResumesOnlyTemporaryBlocks()
+        {
+            var c = await _service.Create(new ClientDto {FullName = "History", Balance = -125});
+            var id = c.Id.Value;
+            Assert.That(Db.ClientEvents.Any(e => e.ClientId == id && e.Kind == "connect"), Is.True);
+            await ClientJournal.Apply(Db, id, new("day", c.Version));
+            c = await _service.ById(id);
+            Assert.That(c.Credit, Is.EqualTo(125));
+            Assert.That(c.Balance, Is.EqualTo(-125));
+            Assert.That(Db.Payments.Any(p => p.ClientId == id), Is.False);
+            Assert.ThrowsAsync<AddressConflict>(async () => await ClientJournal.Apply(Db, id, new("month", c.Version)));
+            await ClientJournal.Apply(Db, id, new("month", c.Version, Replace: true));
+            c = await _service.ById(id);
+            Assert.That(c.CreditValidTo.Value.AddSeconds(1).Day, Is.EqualTo(1));
+            await ClientJournal.Apply(Db, id, new("manual", c.Version, DateTimeOffset.UtcNow.AddDays(2), 200, true));
+            c = await _service.ById(id);
+            Assert.That(c.Credit, Is.EqualTo(200));
+            await ClientJournal.Apply(Db, id, new("pause", c.Version, DateTimeOffset.UtcNow.AddHours(1)));
+            Assert.That((await _service.ById(id)).IsActive, Is.False);
+            Assert.That(await ClientJournal.ResumeDue(Db, DateTimeOffset.UtcNow.AddHours(2)), Is.EqualTo(1));
+            c = await _service.ById(id);
+            Assert.That(c.IsActive, Is.True);
+            await ClientJournal.Apply(Db, id, new("pause", c.Version, DateTimeOffset.UtcNow.AddHours(1)));
+            await ClientJournal.Apply(Db, id, new("permanent", (await _service.ById(id)).Version));
+            Assert.That(await ClientJournal.ResumeDue(Db, DateTimeOffset.UtcNow.AddHours(2)), Is.Zero);
+            Assert.That((await _service.ById(id)).IsActive, Is.False);
+            await _service.Delete(id);
+            Assert.That(Db.ClientEvents.Any(e => e.ClientId == id && e.Kind == "disconnect"), Is.True);
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public async Task ReleasedAddressesCanBeAssignedAgain(bool delete)

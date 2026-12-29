@@ -36,6 +36,7 @@ namespace LightBilling.Services
         {
             using (var db = new ApplicationDbContext())
             {
+                await using var read = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead);
                 var result = await db.Clients.FindAsync(id);
 
                 if (result == null)
@@ -43,7 +44,9 @@ namespace LightBilling.Services
                     throw new InternalExceptions.NotFoundException(id.ToString());
                 }
 
-                return _mapper.ToDto(result);
+                var dto = _mapper.ToDto(result);
+                dto.Version = await ClientJournal.Version(db, id);
+                return dto;
             }
         }
 
@@ -61,6 +64,7 @@ namespace LightBilling.Services
 
                 var result = await db.Clients.AddAsync(client);
                 await db.SaveChangesAsync();
+                await ClientJournal.Record(db, client.Id, null);
                 await tx.CommitAsync();
                 _preview.RequestRefresh();
 
@@ -122,6 +126,9 @@ namespace LightBilling.Services
                     throw new InternalExceptions.NotFoundException($"{nameof(Client)} with id  {request.Id}");
                 }
 
+                if (request.Version.HasValue && request.Version != await ClientJournal.Version(db, request.Id))
+                    throw new AddressConflict("Карточка изменилась. Откройте её заново.");
+                var before = await ClientJournal.Read(db, request.Id);
                 await IpPool.CheckAssignment(db, request.GreyAddressId, request.WhiteAddressId, toUpdate.GreyAddressId);
                 toUpdate.FullName = request.FullName;
                 toUpdate.PassportData = request.PassportData;
@@ -147,9 +154,10 @@ namespace LightBilling.Services
                 UpdateTariffs(request, toUpdate);
                 await WhiteAddressUpdate(request, db, toUpdate);
 
-                db.Clients.Update(toUpdate);
+
 
                 await db.SaveChangesAsync();
+                await ClientJournal.Record(db, request.Id, before);
                 await tx.CommitAsync();
                 _preview.RequestRefresh();
                 return await ById(toUpdate.Id);
@@ -168,9 +176,12 @@ namespace LightBilling.Services
                     throw new InternalExceptions.NotFoundException($"{nameof(Client)} with id  {id}");
                 }
 
+                if (client.IsDeleted && !client.GreyAddressId.HasValue) return _mapper.ToDto(client);
+                var before = await ClientJournal.Read(db, id);
                 await ReleaseAddresses(db, client);
                 client.IsDeleted = true;
                 await db.SaveChangesAsync();
+                await ClientJournal.Record(db, id, before, deleted: true);
                 await tx.CommitAsync();
                 _preview.RequestRefresh();
 

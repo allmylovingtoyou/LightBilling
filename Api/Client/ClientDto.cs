@@ -10,6 +10,7 @@ namespace Api.Client
 {
     public class ClientDto
     {
+        public int Version { get; set; }
         public int? Id { get; set; }
 
         public string FullName { get; set; }

@@ -16,7 +16,7 @@ partial class ApplicationContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229145051_AddressReservations";
+    public override string LastMigrationId => "20261229150315_ClientEvents";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -100,6 +100,41 @@ partial class ApplicationContextModelSnapshot : ModelSnapshot
                 b.HasIndex("HouseId");
 
                 b.ToTable("Clients");
+            });
+
+        modelBuilder.Entity("Domain.Client.ClientEvent", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseSerialColumn(id);
+
+                b.Property<DateTimeOffset>("At")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("ClientId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Detail")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<DateTimeOffset?>("ResumeAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ResumeAt");
+
+                b.HasIndex("ClientId", "Id");
+
+                b.ToTable("ClientEvents");
             });
 
         modelBuilder.Entity("Domain.House.House", b =>
@@ -330,6 +365,15 @@ partial class ApplicationContextModelSnapshot : ModelSnapshot
                 b.Navigation("GreyAddress");
 
                 b.Navigation("House");
+            });
+
+        modelBuilder.Entity("Domain.Client.ClientEvent", b =>
+            {
+                b.HasOne("Domain.Client.Client", null)
+                    .WithMany()
+                    .HasForeignKey("ClientId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("Domain.House.House", b =>

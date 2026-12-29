@@ -19,6 +19,7 @@ namespace Db
         }
 
         public DbSet<SystemUser> SystemUsers { get; set; }
+        public DbSet<ClientEvent> ClientEvents { get; set; }
         public DbSet<Client> Clients { get; set; }
         public DbSet<House> Houses { get; set; }
         public DbSet<Tariff> Tariffs { get; set; }
@@ -57,6 +58,12 @@ namespace Db
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.UseSerialColumns();
+            var events = modelBuilder.Entity<ClientEvent>();
+            events.HasOne<Client>().WithMany().HasForeignKey(e => e.ClientId).OnDelete(DeleteBehavior.Restrict);
+            events.Property(e => e.Kind).HasMaxLength(32).IsRequired();
+            events.Property(e => e.Detail).IsRequired();
+            events.HasIndex(e => new { e.ClientId, e.Id });
+            events.HasIndex(e => e.ResumeAt);
             modelBuilder.Entity<Client>().Property(c => c.CreditValidFrom).HasColumnType("timestamp without time zone");
             modelBuilder.Entity<Client>().Property(c => c.CreditValidTo).HasColumnType("timestamp without time zone");
             modelBuilder.Entity<Payment>().Property(p => p.DateTime).HasColumnType("timestamp without time zone");

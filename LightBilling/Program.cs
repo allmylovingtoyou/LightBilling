@@ -58,6 +58,7 @@ public class Program
 
         builder.Services.AddSingleton<NetworkPreview>();
         builder.Services.AddHostedService<NetworkPreview>(sp => sp.GetRequiredService<NetworkPreview>());
+        builder.Services.AddHostedService<ResumeWorker>();
         var app = builder.Build();
         app.UseMiddleware<ErrorHandlingMiddleware>();
         app.MapGet("/api/Network/Preview", (NetworkPreview preview) => preview.Status);

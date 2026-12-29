@@ -8,6 +8,7 @@ namespace Api.Client
     /// </summary>
     public class ClientUpdateDto
     {
+        public int? Version { get; set; }
         public int Id { get; set; }
         public string FullName { get; set; }
         

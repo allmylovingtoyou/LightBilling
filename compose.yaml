@@ -2,6 +2,7 @@ name: lightbilling-smoke
 x-backend: &backend
   image: lightbilling-api:net11
   environment:
+    TZ: Europe/Moscow
     router__Enabled: "false"
     ConnectionStrings__db: "Host=db;Database=${BILLING_DATABASE:-billing};Username=billing;Password=${POSTGRES_PASSWORD:?Set a test database password}"
   networks: [private]
