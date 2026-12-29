@@ -1,3 +1,4 @@
+using LightBilling.NetworkSync;
 using System;
 using Api.Payment;
 using Api.Report;
@@ -25,7 +26,8 @@ namespace LightBillingTests.Services
             var grey = new GreyAddressMapper(white);
             var house = new HouseMapper(new SubnetMapper(grey));
             _repository = new ClientRepository();
-            _service = new ClientService(new ClientMapper(house, grey, white, new TariffMapper()), _repository);
+            _service = new ClientService(new ClientMapper(house, grey, white, new TariffMapper()), _repository,
+                new NetworkPreview(NullLogger<NetworkPreview>.Instance));
         }
 
         [Test]

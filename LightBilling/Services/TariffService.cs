@@ -1,3 +1,4 @@
+using LightBilling.NetworkSync;
 using System.Linq;
 using System.Threading.Tasks;
 using Api.House;
@@ -19,8 +20,11 @@ namespace LightBilling.Services
     {
         private readonly TariffMapper _mapper;
 
-        public TariffService(TariffMapper mapper)
+        private readonly NetworkPreview _preview;
+
+        public TariffService(TariffMapper mapper, NetworkPreview preview)
         {
+            _preview = preview;
             _mapper = mapper;
         }
 
@@ -73,6 +77,7 @@ namespace LightBilling.Services
             {
                 var result = await db.Tariffs.AddAsync(domain);
                 await db.SaveChangesAsync();
+                _preview.RequestRefresh();
 
                 return _mapper.ToDto(result.Entity);
             }
@@ -101,6 +106,7 @@ namespace LightBilling.Services
 
                 var result = db.Tariffs.Update(toUpdate);
                 await db.SaveChangesAsync();
+                _preview.RequestRefresh();
 
                 return _mapper.ToDto(result.Entity);
             }
@@ -120,6 +126,7 @@ namespace LightBilling.Services
 
                 var result = db.Tariffs.Remove(toDelete);
                 await db.SaveChangesAsync();
+                _preview.RequestRefresh();
 
                 return _mapper.ToDto(result.Entity);
             }

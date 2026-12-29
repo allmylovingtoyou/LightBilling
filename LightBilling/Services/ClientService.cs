@@ -1,3 +1,4 @@
+using LightBilling.NetworkSync;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -21,8 +22,11 @@ namespace LightBilling.Services
         private readonly ClientMapper _mapper;
         private readonly ClientRepository _repository;
 
-        public ClientService(ClientMapper mapper, ClientRepository repository)
+        private readonly NetworkPreview _preview;
+
+        public ClientService(ClientMapper mapper, ClientRepository repository, NetworkPreview preview)
         {
+            _preview = preview;
             _mapper = mapper;
             _repository = repository;
         }
@@ -54,6 +58,7 @@ namespace LightBilling.Services
 
                 var result = await db.Clients.AddAsync(client);
                 await db.SaveChangesAsync();
+                _preview.RequestRefresh();
 
                 return await ById(result.Entity.Id);
             }
@@ -135,6 +140,7 @@ namespace LightBilling.Services
                 db.Clients.Update(toUpdate);
 
                 await db.SaveChangesAsync();
+                _preview.RequestRefresh();
                 return await ById(toUpdate.Id);
             }
         }
@@ -153,6 +159,7 @@ namespace LightBilling.Services
                 client.IsDeleted = true;
                 db.Clients.Update(client);
                 await db.SaveChangesAsync();
+                _preview.RequestRefresh();
 
                 return _mapper.ToDto(client);
             }
@@ -166,6 +173,7 @@ namespace LightBilling.Services
                 client.Balance = newBalance;
                 db.Clients.Update(client);
                 await db.SaveChangesAsync();
+                _preview.RequestRefresh();
                 return client.Balance;
             }
         }

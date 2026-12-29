@@ -1,3 +1,4 @@
+using LightBilling.NetworkSync;
 using System;
 using System.Text.Json.Serialization;
 using Db;
@@ -52,8 +53,11 @@ public class Program
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter<Api.Requests.Extensions.SortType>());
         });
 
+        builder.Services.AddSingleton<NetworkPreview>();
+        builder.Services.AddHostedService<NetworkPreview>(sp => sp.GetRequiredService<NetworkPreview>());
         var app = builder.Build();
         app.UseMiddleware<ErrorHandlingMiddleware>();
+        app.MapGet("/api/Network/Preview", (NetworkPreview preview) => preview.Status);
         app.MapControllers();
         app.Run();
     }
