@@ -52,6 +52,8 @@ namespace LightBilling.Services
         {
             using (var db = new ApplicationDbContext())
             {
+                await using var tx = await IpPool.BeginChange(db);
+                await IpPool.CheckAssignment(db, request.GreyAddressId, request.WhiteAddressId, null);
                 var client = _mapper.ToEntity(request);
 
                 CreateTariffs(request, client);
@@ -59,6 +61,7 @@ namespace LightBilling.Services
 
                 var result = await db.Clients.AddAsync(client);
                 await db.SaveChangesAsync();
+                await tx.CommitAsync();
                 _preview.RequestRefresh();
 
                 return await ById(result.Entity.Id);
@@ -108,6 +111,7 @@ namespace LightBilling.Services
 
             using (var db = new ApplicationDbContext())
             {
+                await using var tx = await IpPool.BeginChange(db);
                 var client = db.Clients
                     .AsQueryable();
 
@@ -118,6 +122,7 @@ namespace LightBilling.Services
                     throw new InternalExceptions.NotFoundException($"{nameof(Client)} with id  {request.Id}");
                 }
 
+                await IpPool.CheckAssignment(db, request.GreyAddressId, request.WhiteAddressId, toUpdate.GreyAddressId);
                 toUpdate.FullName = request.FullName;
                 toUpdate.PassportData = request.PassportData;
                 toUpdate.PhoneNumber = request.PhoneNumber;
@@ -145,6 +150,7 @@ namespace LightBilling.Services
                 db.Clients.Update(toUpdate);
 
                 await db.SaveChangesAsync();
+                await tx.CommitAsync();
                 _preview.RequestRefresh();
                 return await ById(toUpdate.Id);
             }
@@ -154,6 +160,7 @@ namespace LightBilling.Services
         {
             using (var db = new ApplicationDbContext())
             {
+                await using var tx = await IpPool.BeginChange(db);
                 var client = await db.Clients.FindAsync(id);
 
                 if (client == null)
@@ -164,6 +171,7 @@ namespace LightBilling.Services
                 await ReleaseAddresses(db, client);
                 client.IsDeleted = true;
                 await db.SaveChangesAsync();
+                await tx.CommitAsync();
                 _preview.RequestRefresh();
 
                 return _mapper.ToDto(client);

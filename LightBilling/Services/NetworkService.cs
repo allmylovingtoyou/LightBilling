@@ -56,19 +56,18 @@ namespace LightBilling.Services
                     return new List<GreyAddressDto>();
                 }
 
-                var usedGrayIds = db.Clients.Select(x => x.GreyAddressId);
-                var addresses = result.Subnet.Addresses.Where(address => !usedGrayIds.Contains(address.Id));
+                var free = (await IpPool.Read(db)).Where(r => r.Pool == "grey" && r.Status == "free").Select(r => r.Id).ToHashSet();
+                var addresses = result.Subnet.Addresses.Where(address => free.Contains(address.Id));
                 return _greyAddressMapper.ToDto(addresses);
             }
         }
 
-        public Task<List<WhiteAddressDto>> GetFreeWhiteAddresses()
+        public async Task<List<WhiteAddressDto>> GetFreeWhiteAddresses()
         {
             using (var db = new ApplicationDbContext())
             {
-                var dbResult = db.WhiteAddresses.AsQueryable();
-                var result = dbResult.Where(x => x.GrayAddressId == null);
-                return Task.FromResult(_whiteAddressMapper.ToDto(result));
+                return (await IpPool.Read(db)).Where(r => r.Pool == "white" && r.Status == "free")
+                    .Select(r => new WhiteAddressDto { Id = r.Id, Address = r.Address }).ToList();
             }
         }
     }

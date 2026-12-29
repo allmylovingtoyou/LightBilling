@@ -14,6 +14,11 @@ public sealed class ErrorHandlingMiddleware(RequestDelegate next, ILogger<ErrorH
         {
             await next(context);
         }
+        catch (Services.AddressConflict ex) when (!context.Response.HasStarted)
+        {
+            context.Response.StatusCode = StatusCodes.Status409Conflict;
+            await context.Response.WriteAsJsonAsync(new { Message = ex.Message });
+        }
         catch (NotFoundException ex) when (!context.Response.HasStarted)
         {
             context.Response.StatusCode = StatusCodes.Status404NotFound;

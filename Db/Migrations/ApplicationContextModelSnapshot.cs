@@ -16,7 +16,7 @@ partial class ApplicationContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229134213_AlignEf11";
+    public override string LastMigrationId => "20261229145051_AddressReservations";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -149,6 +149,10 @@ partial class ApplicationContextModelSnapshot : ModelSnapshot
                 b.Property<int?>("ClientId")
                     .HasColumnType("integer");
 
+                b.Property<string>("Reservation")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
                 b.Property<int?>("SubnetId")
                     .HasColumnType("integer");
 
@@ -196,6 +200,10 @@ partial class ApplicationContextModelSnapshot : ModelSnapshot
 
                 b.Property<int?>("GrayAddressId")
                     .HasColumnType("integer");
+
+                b.Property<string>("Reservation")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
                 b.HasKey("Id");
 

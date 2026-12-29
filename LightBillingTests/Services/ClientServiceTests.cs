@@ -70,12 +70,37 @@ namespace LightBillingTests.Services
             Assert.That((await _service.GetPage(request)).Total, Is.Zero);
         }
 
+        [Test]
+        public async Task ReservationsAndDuplicatesBlockAssignment()
+        {
+            var grey = new GreyAddress { Address = "10.0.0.10" };
+            var white = new WhiteAddress { Address = "192.0.2.10" };
+            Db.AddRange(grey, white);
+            await Db.SaveChangesAsync();
+            var dto = new ClientDto { FullName = "Test", GreyAddressId = grey.Id, WhiteAddressId = white.Id };
+            await IpPool.Reserve(Db, "white", white.Id, "test", null);
+            Assert.ThrowsAsync<AddressConflict>(async () => await _service.Create(dto));
+            Assert.ThrowsAsync<AddressConflict>(async () => await IpPool.Reserve(Db, "white", white.Id, "other", null));
+            await IpPool.Reserve(Db, "white", white.Id, null, "test");
+            await IpPool.Reserve(Db, "grey", grey.Id, "test", null);
+            Assert.ThrowsAsync<AddressConflict>(async () => await _service.Create(dto));
+            await IpPool.Reserve(Db, "grey", grey.Id, null, "test");
+            var client = await _service.Create(dto);
+            Assert.ThrowsAsync<AddressConflict>(async () => await IpPool.Reserve(Db, "grey", grey.Id, "test", null));
+            await _service.Delete(client.Id.Value);
+            Db.GreyAddresses.Add(new GreyAddress { Address = " 10.0.0.10 " });
+            await Db.SaveChangesAsync();
+            var rows = await IpPool.Read(Db);
+            Assert.That(rows.Count(r => r.Address == "10.0.0.10" && r.Issues.Contains("duplicate")), Is.EqualTo(2));
+            Assert.ThrowsAsync<AddressConflict>(async () => await _service.Create(dto));
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public async Task ReleasedAddressesCanBeAssignedAgain(bool delete)
         {
-            var grey = new GreyAddress { Address = "10.0.0.1" };
-            var white = new WhiteAddress { Address = "192.0.2.1" };
+            var grey = new GreyAddress { Address = delete ? "10.0.0.1" : "10.0.0.2" };
+            var white = new WhiteAddress { Address = delete ? "192.0.2.1" : "192.0.2.2" };
             Db.AddRange(grey, white);
             await Db.SaveChangesAsync();
             var dto = new ClientDto { FullName = "Test", GreyAddressId = grey.Id, WhiteAddressId = white.Id };
