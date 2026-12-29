@@ -51,6 +51,24 @@ namespace LightBillingTests.Services
         }
 
         [Test]
+        public async Task AddressFilterMatchesStreetAndHouseBeforePaging()
+        {
+            var house = Db.Houses.Add(new Domain.House.House { Address = "Тестовая", Number = "17" });
+            await Db.SaveChangesAsync();
+            await _service.Create(new ClientDto { FullName = "House test", HouseId = house.Entity.Id });
+            await _service.Create(new ClientDto { FullName = "Тестовая 17" });
+            var request = new Api.Requests.PageRequest<ClientFilter>
+            {
+                Limit = 1, Filter = new ClientFilter { CompositeAddress = "  СТОВАЯ 17 " }
+            };
+            var result = await _service.GetPage(request);
+            Assert.That(result.Total, Is.EqualTo(1));
+            Assert.That(result.Data[0].FullName, Is.EqualTo("House test"));
+            request.Filter.FullName = "Other";
+            Assert.That((await _service.GetPage(request)).Total, Is.Zero);
+        }
+
+        [Test]
         public async Task Create()
         {
             var client = new ClientDto

@@ -270,6 +270,14 @@ namespace LightBilling.Services
                     dbResultMain = dbResultMain.Where(x => x.FullName.ToLower().Contains(filter.FullName.ToLower()));
                 }
 
+                if (!string.IsNullOrWhiteSpace(filter.CompositeAddress))
+                {
+                    var address = filter.CompositeAddress.Trim().ToLowerInvariant();
+                    dbResultMain = dbResultMain.Where(x => x.House != null &&
+                        (x.House.Address + " " + x.House.Number + " " + x.House.AdditionalNumber + " " + x.House.Porch)
+                            .ToLower().Contains(address));
+                }
+
                 if (filter.Composite !=  null)
                 {
                     dbResultMain = dbResultMain.Where(x => x.FullName.ToLower().Contains(filter.Composite.ToLower()));

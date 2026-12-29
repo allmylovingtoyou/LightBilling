@@ -14,6 +14,7 @@ namespace Api.Client
         public bool? IsActive { get; set; }
         public bool? IsDeleted { get; set; }
         public int HouseId { get; set; }
+        public string CompositeAddress { get; set; }
         public string Composite { get; set; }
         public string FullName { get; set; }
     }
