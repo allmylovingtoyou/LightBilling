@@ -1,0 +1,7 @@
+**/bin
+**/obj
+**/logs
+**/*.local.json
+**/.env*
+**/*.user
+.git

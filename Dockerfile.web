@@ -1,0 +1,10 @@
+FROM node:14-bullseye-slim AS build
+WORKDIR /src
+COPY package*.json ./
+RUN npm ci --ignore-scripts --no-audit
+COPY webpack.config.js tsconfig.json ./
+COPY public/ public/
+COPY src/ src/
+RUN npm run build && rm -f build/*.map
+FROM nginx:alpine
+COPY --from=build /src/build/ /usr/share/nginx/html/

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -20,17 +20,12 @@ namespace LightBilling
         public static void Main(string[] args)
         {
             var host = CreateWebHostBuilder(args).Build();
-//            using (var db = new ApplicationDbContext())
-//            {
-//                db.Database.EnsureDeleted();
-//                db.Database.Migrate();
-//            }
-//            
-//            DevelopData.Tools.Truncate();
-//            DevelopData.Entity.NetworkDevData.Create();
-//            DevelopData.Entity.HousesDevData.Create();
-//            DevelopData.Entity.TariffDevData.Create();
-//            DevelopData.Entity.ClientDevData.Create();
+            if (args.Contains("--migrate-only"))
+            {
+                using (var db = new ApplicationDbContext())
+                    db.Database.Migrate();
+                return;
+            }
 
             host.Run();
         }
