@@ -1,4 +1,5 @@
 using LightBilling.NetworkSync;
+using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -112,7 +113,7 @@ namespace LightBilling.Services
 
                 var toUpdate = client.FirstOrDefault(h => h.Id == request.Id);
 
-                if (toUpdate == null)
+                if (toUpdate == null || toUpdate.IsDeleted)
                 {
                     throw new InternalExceptions.NotFoundException($"{nameof(Client)} with id  {request.Id}");
                 }
@@ -133,7 +134,11 @@ namespace LightBilling.Services
                 toUpdate.CreditValidTo = request.CreditValidTo;
                 toUpdate.MacAddress = request.MacAddress;
 
-                await GreyAddressUpdate(request, db, toUpdate);
+                if (toUpdate.GreyAddressId != request.GreyAddressId)
+                {
+                    await ReleaseAddresses(db, toUpdate);
+                    toUpdate.GreyAddressId = request.GreyAddressId;
+                }
                 UpdateTariffs(request, toUpdate);
                 await WhiteAddressUpdate(request, db, toUpdate);
 
@@ -156,8 +161,8 @@ namespace LightBilling.Services
                     throw new InternalExceptions.NotFoundException($"{nameof(Client)} with id  {id}");
                 }
 
+                await ReleaseAddresses(db, client);
                 client.IsDeleted = true;
-                db.Clients.Update(client);
                 await db.SaveChangesAsync();
                 _preview.RequestRefresh();
 
@@ -171,32 +176,31 @@ namespace LightBilling.Services
             {
                 var client = await db.Clients.FindAsync(clientId);
                 client.Balance = newBalance;
-                db.Clients.Update(client);
                 await db.SaveChangesAsync();
                 _preview.RequestRefresh();
                 return client.Balance;
             }
         }
 
-        private static async Task GreyAddressUpdate(ClientUpdateDto request, ApplicationDbContext db, Client toUpdate)
+        private static async Task ReleaseAddresses(ApplicationDbContext db, Client client)
         {
-            if (request.GreyAddressId.HasValue)
-            {
-                if (toUpdate.GreyAddress != null && toUpdate.GreyAddressId != request.GreyAddressId.Value && toUpdate.GreyAddress.White != null)
-                {
-                    var grey = await db.GreyAddresses.FindAsync(toUpdate.GreyAddressId);
-                    if (grey.White != null)
-                    {
-                        grey.White.GrayAddress = null;
-                    }
-                }
-            }
+            if (client.GreyAddressId is not int greyId)
+                return;
 
-            toUpdate.GreyAddressId = request.GreyAddressId;
+            var grey = await db.GreyAddresses.Include(g => g.White).SingleAsync(g => g.Id == greyId);
+            if (grey.ClientId == null || grey.ClientId == client.Id)
+            {
+                if (grey.White != null)
+                    grey.White.GrayAddressId = null;
+                grey.ClientId = null;
+            }
+            client.GreyAddress = null;
+            client.GreyAddressId = null;
         }
 
         private static async Task WhiteAddressUpdate(ClientUpdateDto request, ApplicationDbContext db, Client toUpdate)
         {
+            if (!toUpdate.GreyAddressId.HasValue) return;
             if (request.WhiteAddressId.HasValue)
             {
                 var grey = await db.GreyAddresses.FindAsync(toUpdate.GreyAddressId);

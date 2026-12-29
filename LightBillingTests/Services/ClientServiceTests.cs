@@ -1,3 +1,5 @@
+using System.Linq;
+using Domain.Network;
 using LightBilling.NetworkSync;
 using System;
 using Api.Payment;
@@ -66,6 +68,34 @@ namespace LightBillingTests.Services
             Assert.That(result.Data[0].FullName, Is.EqualTo("House test"));
             request.Filter.FullName = "Other";
             Assert.That((await _service.GetPage(request)).Total, Is.Zero);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task ReleasedAddressesCanBeAssignedAgain(bool delete)
+        {
+            var grey = new GreyAddress { Address = "10.0.0.1" };
+            var white = new WhiteAddress { Address = "192.0.2.1" };
+            Db.AddRange(grey, white);
+            await Db.SaveChangesAsync();
+            var dto = new ClientDto { FullName = "Test", GreyAddressId = grey.Id, WhiteAddressId = white.Id };
+            var id = (await _service.Create(dto)).Id.Value;
+            var whiteMapper = new WhiteAddressMapper();
+            var greyMapper = new GreyAddressMapper(whiteMapper);
+            var network = new NetworkService(new SubnetMapper(greyMapper), greyMapper, whiteMapper);
+            Assert.That((await network.GetFreeWhiteAddresses()).Any(w => w.Id == white.Id), Is.False);
+            if (delete)
+                await _service.Delete(id);
+            else
+                await _service.Update(new ClientUpdateDto { Id = id, FullName = "Test" });
+
+            var old = await _service.ById(id);
+            Assert.That(old.IsDeleted, Is.EqualTo(delete));
+            Assert.That(old.GreyAddressId, Is.Null);
+            Assert.That((await network.GetFreeWhiteAddresses()).Any(w => w.Id == white.Id), Is.True);
+            var next = await _service.Create(dto);
+            if (delete) await _service.Delete(id);
+            Assert.That((await _service.ById(next.Id.Value)).WhiteAddressId, Is.EqualTo(white.Id));
         }
 
         [Test]
