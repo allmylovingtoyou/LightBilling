@@ -1,0 +1,909 @@
+{
+	"info": {
+		"_postman_id": "dc8fcef2-49fc-4c3c-86da-545187f2c4cb",
+		"name": "LightBilling",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "SystemUser",
+			"item": [
+				{
+					"name": "SystemUser",
+					"item": [
+						{
+							"name": "Add User",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n\t\"login\" : \"\"\n}"
+								},
+								"url": {
+									"raw": "{{apiUrl}}/api/systemuser/systemuser",
+									"host": [
+										"{{apiUrl}}"
+									],
+									"path": [
+										"api",
+										"systemuser",
+										"systemuser"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "GetPage User",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"type": "text",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n\t\"skip\" : 0,\n\t\"limit\" : 10\n}"
+								},
+								"url": {
+									"raw": "{{apiUrl}}/api/systemuser/systemuser",
+									"host": [
+										"{{apiUrl}}"
+									],
+									"path": [
+										"api",
+										"systemuser",
+										"systemuser"
+									]
+								}
+							},
+							"response": []
+						}
+					],
+					"_postman_isSubFolder": true
+				},
+				{
+					"name": "Add User",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"login\" : \"\"\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/systemuser/systemuser",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"systemuser",
+								"systemuser"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GetPage User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"skip\" : 0,\n\t\"limit\" : 10\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/systemuser/systemuser",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"systemuser",
+								"systemuser"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Network",
+			"item": [
+				{
+					"name": "GetFreeSubnets",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"skip\" : 0,\n\t\"limit\" : 10\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/Network/FreeSubnets",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"Network",
+								"FreeSubnets"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GetAllSubnets",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"skip\" : 0,\n\t\"limit\" : 10\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/Network/AllSubnets",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"Network",
+								"AllSubnets"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GetFreeAddressesByHouseId",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"skip\" : 0,\n\t\"limit\" : 10\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/Network/FreeAddressesByHouseId?houseId=1",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"Network",
+								"FreeAddressesByHouseId"
+							],
+							"query": [
+								{
+									"key": "houseId",
+									"value": "1"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GetFreeWhiteAddresses",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"skip\" : 0,\n\t\"limit\" : 10\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/Network/FreeWhiteAddresses",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"Network",
+								"FreeWhiteAddresses"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Payment",
+			"item": [
+				{
+					"name": "AddPayment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"ClientId\" : 1,\n\t\"Amount\" : \"23455.5\",\n\t\"Comment\" : \"\"\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/Payment/Add",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"Payment",
+								"Add"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "WithdrawMonthlyFee",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": ""
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/Payment/WithdrawMonthlyFee",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"Payment",
+								"WithdrawMonthlyFee"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "House",
+			"item": [
+				{
+					"name": "Add House",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"Address\" : \"\",\n\t\"Number\" : 17,\n\t\"Comment\" : \"\",\n\t\"SubnetId\" : 1\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/House/House",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"House",
+								"House"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ById House",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"Address\" : \"\",\n\t\"Number\" : 16,\n\t\"Comment\" : \"\"\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/House/House?id=1080",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"House",
+								"House"
+							],
+							"query": [
+								{
+									"key": "id",
+									"value": "1080"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update House",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"id\": 14,\r\n    \"address\": \"\",\r\n    \"number\": \"17\",\r\n    \"additionalNumber\": null,\r\n    \"comment\": \"\",\r\n    \"porch\": null,\r\n    \"subnetId\": 2\r\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/House/House",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"House",
+								"House"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GetPage House",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"skip\" : 0,\n\t\"limit\" : 100,\n\t\n\t\"filter\" :  {\n\t\t\"address\" : \"\"\n\t},\n\t\"sort\" :  {\n\t\t\"fieldName\" : \"address\",\n\t\t\"order\" : \"desc\"\n\t}\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/House/House",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"House",
+								"House"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete House",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"id\" : 1\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/House/House",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"House",
+								"House"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Generate House",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"Address\" : \"\",\n\t\"Number\" : 16,\n\t\"Comment\" : \"\"\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/House/Generate?count=500",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"House",
+								"Generate"
+							],
+							"query": [
+								{
+									"key": "count",
+									"value": "500"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Tariff",
+			"item": [
+				{
+					"name": "Add Tariff",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"name\" : \"xyeva\",\n\t\"Comment\" : \"\",\n\t\"IsPeriodic\" : true,\n\t\t\"type\" : \"2\",\n\t\tInputRate : 512,\n\t\tOutputRate : 512\n\t\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/Tariff/Tariff",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"Tariff",
+								"Tariff"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ById Tariff",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"Address\" : \"\",\n\t\"Number\" : 16,\n\t\"Comment\" : \"\"\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/Tariff/Tariff?id=2",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"Tariff",
+								"Tariff"
+							],
+							"query": [
+								{
+									"key": "id",
+									"value": "2"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Tariff",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"id\": 1,\n    \"name\": \"xyeva\",\n    \"comment\": \"\",\n    \"isPeriodic\": true,\n    \"type\": 2,\n    \"typeString\": \"Any\",\n    \"inputRate\": 513,\n    \"outputRate\": 512\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/Tariff/Tariff",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"Tariff",
+								"Tariff"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GetPage Tariff",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"skip\" : 0,\n\t\"limit\" : 10,\n\t\n\t\"sort\" :  {\n\t\t\"fieldName\" : \"name\",\n\t\t\"order\" : \"desc\"\n\t}\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/Tariff/Tariff",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"Tariff",
+								"Tariff"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Tariff",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"id\" : 1\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/Tariff/Tariff",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"Tariff",
+								"Tariff"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Client",
+			"item": [
+				{
+					"name": "Add Client",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"fullName\": \"\",\n    \"login\": \"\",\n    \"password\": \"\",\n    \"hwIpAddress\": \"\",\n    \"hwPort\": \"15\",\n    \"comment\": \"\",\n    \"isActive\": true,\n    \"HouseId\": 13,\n    \"CreditValidFrom\" : \"2019-08-31T23:12:06.33711\",\n    \"CreditValidTo\" : \"2019-08-31T23:12:06.33711\",\n    \"GreyAddressId\" : 16,\n    \"whiteAddressId\" : 17,\n    \"tariffIds\": [\n        1,\n        2\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/Client/Client",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"Client",
+								"Client"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ById Client",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"Address\" : \"\",\n\t\"Number\" : 16,\n\t\"Comment\" : \"\"\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/Client/Client?id=2",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"Client",
+								"Client"
+							],
+							"query": [
+								{
+									"key": "id",
+									"value": "2"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Client",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"id\": 2,\r\n    \"fullName\": \"\",\r\n    \"login\": \"\",\r\n    \"password\": \"\",\r\n    \"passportData\": null,\r\n    \"phoneNumber\": null,\r\n    \"hwIpAddress\": \"\",\r\n    \"hwPort\": \"15\",\r\n    \"comment\": \"\",\r\n    \"balance\": 0.0,\r\n    \"credit\": 0.0,\r\n    \"creditValidFrom\": \"2019-08-31T23:12:06.33711\",\r\n    \"creditValidTo\": \"2019-08-31T23:12:06.33711\",\r\n    \"status\": null,\r\n    \"isActive\": true,\r\n    \"isDeleted\": false,\r\n    \"houseId\": 13,\r\n    \"house\": {\r\n        \"id\": 13,\r\n        \"address\": \"\",\r\n        \"number\": \"10\",\r\n        \"additionalNumber\": null,\r\n        \"comment\": null,\r\n        \"porch\": null,\r\n        \"subnetString\": \"192.168.21.0/24\"\r\n    },\r\n    \"apartmentNumber\": null,\r\n    \"greyAddressId\": 15,\r\n    \"tariffIds\": [\r\n        1,\r\n        2\r\n    ],\r\n    \"whiteAddressId\": 17\r\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/Client/Client",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"Client",
+								"Client"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GetPage Client",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"skip\" : 0,\n\t\"limit\" : 100,\n\t\n\t\"filter\" :  {\n\t},\n\t\"sort\" :  {\n\t\t\"fieldName\" : \"name\",\n\t\t\"order\" : \"desc\"\n\t}\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/Client/Client",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"Client",
+								"Client"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Client",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"id\" : 1\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/Client/Client",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"Client",
+								"Client"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "PaymentReport",
+			"item": [
+				{
+					"name": "PaymentReport",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"type": "text",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"from\" : \"2019-07-31T23:00:38.438723\",\n\t\"to\" : \"2019-09-25T23:00:38.438723\",\n\t\"ClientId\" : 1,\n\t\"PaymentType\" : 1\n}"
+						},
+						"url": {
+							"raw": "{{apiUrl}}/api/Report/PaymentReport",
+							"host": [
+								"{{apiUrl}}"
+							],
+							"path": [
+								"api",
+								"Report",
+								"PaymentReport"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Test",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Basic QWRtaW5pc3RyYXRvcjpwYXNzd29yZA=="
+					}
+				],
+				"url": {
+					"raw": "127.0.0.1:5000/api/user/get",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"user",
+						"get"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
