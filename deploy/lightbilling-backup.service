@@ -1,0 +1,9 @@
+[Unit]
+Description=LightBilling backup
+After=docker.service network-online.target
+Requires=docker.service
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/lightbilling/backup.sh
+Restart=on-failure
+RestartSec=15min

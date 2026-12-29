@@ -1,0 +1,5 @@
+postgres/
+backups/
+artifacts/
+*.htpasswd
+.env

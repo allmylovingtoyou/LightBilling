@@ -31,6 +31,12 @@ namespace NetworkUtils
             }
 
             var configuration = BuildConfiguration();
+            if (enumValue is Args.nat or Args.shaper &&
+                !configuration.GetValue<bool>("router:Enabled"))
+            {
+                WriteLine("MikroTik access disabled (router:Enabled).");
+                return;
+            }
             CreateLogger(configuration);
             var serviceCollection = ConfigureServices(configuration);
             var serviceProvider = BuildServiceProvider(serviceCollection);

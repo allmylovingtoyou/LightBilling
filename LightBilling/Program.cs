@@ -26,6 +26,9 @@ public class Program
         }
 
         var builder = WebApplication.CreateBuilder(args);
+        // Only the standalone CLI implements router writes. Fail closed on a deployment mismatch.
+        if (builder.Configuration.GetValue<bool>("router:Enabled"))
+            throw new InvalidOperationException("MikroTik writes are unsupported in the preview API.");
         builder.Services.AddSerilog((services, logger) =>
             logger.ReadFrom.Configuration(builder.Configuration));
         var connection = builder.Configuration.GetConnectionString("db");
