@@ -6,7 +6,6 @@ using Api.House;
 using Api.Requests;
 using Api.Requests.Extensions;
 using Api.Responses;
-using Castle.Core.Internal;
 using Db;
 using Domain.Client;
 using Domain.Tariff;
@@ -242,7 +241,7 @@ namespace LightBilling.Services
 
         private static void CreateTariffs(ClientDto request, Client client)
         {
-            if (!request.TariffIds.IsNullOrEmpty())
+            if (request.TariffIds is { Count: > 0 })
             {
                 var joins = client.JoinTariffs = new List<JoinClientsTariffs>();
                 foreach (var tariffId in request.TariffIds)
@@ -262,17 +261,17 @@ namespace LightBilling.Services
                 {
                     dbResultMain = dbResultMain.Where(x => x.FullName.ToLower().Contains(filter.FullName.ToLower()));
                 }
-                
+
                 if (filter.Composite !=  null)
                 {
                     dbResultMain = dbResultMain.Where(x => x.FullName.ToLower().Contains(filter.Composite.ToLower()));
                 }
-                
+
                 if (filter.Id != null)
                 {
                     dbResultMain = dbResultMain.Where(x => x.Id == filter.Id);
                 }
-                
+
                 if (filter.Login != null)
                 {
                     dbResultMain = dbResultMain.Where(x => x.Login.ToLower().Contains(filter.Login.ToLower()));
@@ -290,7 +289,7 @@ namespace LightBilling.Services
             {
                 return dbResult;
             }
-            
+
             if (sort.FieldName.Equals(nameof(Client.Id).ToLowerInvariant()))
             {
                 dbResult = sort.Order == SortType.Asc

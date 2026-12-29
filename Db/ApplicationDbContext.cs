@@ -40,17 +40,37 @@ namespace Db
             optionsBuilder.UseLazyLoadingProxies();
         }
 
+        // PostgreSQL 9.6 stored wall-clock times. Preserve the clock value of ISO dates
+        // sent by the existing client, including dates with a trailing Z.
+        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+        {
+            configurationBuilder.Properties<System.DateTime>().HaveConversion<LegacyTimestamp>();
+        }
+
+        public sealed class LegacyTimestamp : Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<System.DateTime, System.DateTime>
+        {
+            public LegacyTimestamp() : base(
+                value => System.DateTime.SpecifyKind(value, System.DateTimeKind.Unspecified),
+                value => value) { }
+        }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.UseSerialColumns();
+            modelBuilder.Entity<Client>().Property(c => c.CreditValidFrom).HasColumnType("timestamp without time zone");
+            modelBuilder.Entity<Client>().Property(c => c.CreditValidTo).HasColumnType("timestamp without time zone");
+            modelBuilder.Entity<Payment>().Property(p => p.DateTime).HasColumnType("timestamp without time zone");
+
             modelBuilder.Entity<GreyAddress>()
                 .HasOne(g => g.White)
                 .WithOne(w => w.GrayAddress)
                 .HasForeignKey<WhiteAddress>(k => k.GrayAddressId);
 
-            modelBuilder.Entity<Client>()
-                .HasOne(g => g.GreyAddress)
-                .WithOne(w => w.Client)
-                .HasForeignKey<GreyAddress>(k => k.ClientId);
+            // The original schema has two separate foreign keys, not inverse navigations.
+            modelBuilder.Entity<GreyAddress>()
+                .HasOne(g => g.Client)
+                .WithMany()
+                .HasForeignKey(g => g.ClientId);
 
             modelBuilder.Entity<Client>()
                 .HasOne(a => a.GreyAddress)

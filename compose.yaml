@@ -1,8 +1,8 @@
 name: lightbilling-smoke
 x-backend: &backend
-  image: lightbilling-api:smoke
+  image: lightbilling-api:net11
   environment:
-    ConnectionStrings__db: "Host=db;Database=billing;Username=billing;Password=${POSTGRES_PASSWORD:?Set a test database password}"
+    ConnectionStrings__db: "Host=db;Database=${BILLING_DATABASE:-billing};Username=billing;Password=${POSTGRES_PASSWORD:?Set a test database password}"
   networks: [private]
 services:
   db:
@@ -31,9 +31,8 @@ services:
       migrate:
         condition: service_completed_successfully
   web:
-    build:
-      context: ../FELightBilling
-      dockerfile: ../LightBilling-docker/Dockerfile.web
+    image: lightbilling-web:modern
+    build: ../frontend-next
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     ports: ["127.0.0.1:18080:80"]

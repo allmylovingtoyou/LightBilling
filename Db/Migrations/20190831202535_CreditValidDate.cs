@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Db.Migrations
@@ -13,11 +13,13 @@ namespace Db.Migrations
                 nullable: true);
 
             migrationBuilder.AddColumn<DateTime>(
+                type: "timestamp without time zone",
                 name: "CreditValidFrom",
                 table: "Clients",
                 nullable: true);
 
             migrationBuilder.AddColumn<DateTime>(
+                type: "timestamp without time zone",
                 name: "CreditValidTo",
                 table: "Clients",
                 nullable: true);

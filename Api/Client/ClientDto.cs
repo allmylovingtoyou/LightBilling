@@ -4,8 +4,7 @@ using Api.Client.Status;
 using Api.House;
 using Api.Network;
 using Api.Tariff;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
+using System.Text.Json.Serialization;
 
 namespace Api.Client
 {
@@ -33,7 +32,7 @@ namespace Api.Client
         public DateTime? CreditValidFrom { get; set; }
         public DateTime? CreditValidTo { get; set; }
 
-        [JsonConverter(typeof(StringEnumConverter))]
+        [JsonConverter(typeof(JsonStringEnumConverter<ClientStatus>))]
         public ClientStatus Status { get; set; }
 
         public bool IsActive { get; set; } = true;

@@ -1,49 +1,46 @@
 using System;
-using AutoMapper;
 using Db;
-using LightBilling.Mapping.Base;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using NUnit.Framework;
 
-namespace LightBillingTests.common
+namespace LightBillingTests.common;
+
+[NonParallelizable]
+public abstract class AbstractIntegrationTests
 {
-    [SetUpFixture]
-    public abstract class AbstractIntegrationTests
+    protected ApplicationDbContext Db;
+    private string previous;
+    private string testConnection;
+
+    [OneTimeSetUp]
+    public void Init()
     {
-        protected ApplicationDbContext Db;
-        protected Lazy<IMapper> Mapper;
+        var source = Environment.GetEnvironmentVariable("LIGHTBILLING_TEST_DB");
+        if (string.IsNullOrWhiteSpace(source))
+            Assert.Ignore("Set LIGHTBILLING_TEST_DB for isolated PostgreSQL integration tests");
 
-        [OneTimeSetUp]
-        public void Init()
+        previous = Environment.GetEnvironmentVariable("ConnectionStrings__db");
+        var options = new NpgsqlConnectionStringBuilder(source)
         {
-            var options = new DbContextOptionsBuilder<ApplicationDbContext>()
-                .UseNpgsql(Environment.GetEnvironmentVariable("LIGHTBILLING_TEST_DB") ?? throw new InvalidOperationException("Set LIGHTBILLING_TEST_DB to a disposable database"));
+            Database = $"billing_test_{Guid.NewGuid():N}",
+            Pooling = false
+        };
+        testConnection = options.ConnectionString;
+        Environment.SetEnvironmentVariable("ConnectionStrings__db", testConnection);
+        Db = new ApplicationDbContext();
+        Db.Database.Migrate();
+    }
 
-            var db = new ApplicationDbContext(options.Options);
-            db.Database.EnsureDeleted();
-            db.Database.Migrate();
-            Db = db;
-        }
-
-        [SetUp]
-        public virtual void Setup()
+    [OneTimeTearDown]
+    public void DisposeDatabase()
+    {
+        Environment.SetEnvironmentVariable("ConnectionStrings__db", previous);
+        if (Db == null) return;
+        using (Db)
         {
-            Mapper = new Lazy<IMapper>(GetAutoMapper());
-        }
-
-        [TearDown]
-        public void TearDown()
-        {
-            Db.RemoveRange(Db.Clients);
-            Db.RemoveRange(Db.Houses);
-            //...
-            Db.SaveChanges();
-        }
-
-        private static IMapper GetAutoMapper()
-        {
-            var mappingConfig = new MapperConfiguration(mc => { mc.AddProfile(new MappingProfile()); });
-            return mappingConfig.CreateMapper();
+            if (Db.Database.GetDbConnection().Database == new NpgsqlConnectionStringBuilder(testConnection).Database)
+                Db.Database.EnsureDeleted();
         }
     }
 }

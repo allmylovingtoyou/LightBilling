@@ -17,13 +17,11 @@ namespace NetworkUtils.Services
     {
         private readonly ILogger<ShaperConfigService> _logger;
         private readonly RouterConfig _routerConfig;
-        private readonly RouterUtils _routerUtils;
 
         public ShaperConfigService(ILogger<ShaperConfigService> logger, IOptionsMonitor<RouterConfig> routerConfig)
         {
             _logger = logger;
             _routerConfig = routerConfig.CurrentValue;
-            _routerUtils = new RouterUtils(logger);
         }
 
         public void Generate()
@@ -43,17 +41,16 @@ namespace NetworkUtils.Services
                     })
                     .ToImmutableHashSet();
 
-                using (var connection = ConnectionFactory.CreateConnection(TikConnectionType.Api))
+                var setup = new TikConnectionSetup(_routerConfig.Host, _routerConfig.Username, _routerConfig.Password);
+                using (var connection = setup.CreateUnopened(TikConnectionType.Api))
                 {
-                    connection.OnReadRow += _routerUtils.Connection_OnReadRow; // logging commands to cosole
-                    connection.OnWriteRow += _routerUtils.Connection_OnWriteRow; // logging commands to cosole
-                    connection.Open(_routerConfig.Host, _routerConfig.Username, _routerConfig.Password);
+                    setup.Open(connection);
                     var shaperRules = connection.LoadAll<QueueSimple>()
                         .ToList();
 
                     var toRemove = shaperRules
-                        .Where(rule => !clientsData.Any(clientData => CreateRawAddress(clientData) == rule.Target
-                                                                      && CreateRawSpeed(clientData.Speed) == rule.MaxLimit));
+                        .Where(rule => !clientsData.Any(clientData => CreateRawAddress(clientData) == rule.Target.RawValue
+                                                                      && CreateRawSpeed(clientData.Speed) == rule.MaxLimit.RawValue));
 
                     foreach (var item in toRemove)
                     {
@@ -62,8 +59,8 @@ namespace NetworkUtils.Services
 
                     foreach (var clientData in clientsData)
                     {
-                        var shaperRule = shaperRules.FirstOrDefault(rule => rule.Target == CreateRawAddress(clientData)
-                                                                            && CreateRawSpeed(clientData.Speed) == rule.MaxLimit);
+                        var shaperRule = shaperRules.FirstOrDefault(rule => rule.Target.RawValue == CreateRawAddress(clientData)
+                                                                            && CreateRawSpeed(clientData.Speed) == rule.MaxLimit.RawValue);
 
                         if (shaperRule == null)
                         {
@@ -71,10 +68,10 @@ namespace NetworkUtils.Services
                                 clientData.Login, clientData.Address, clientData.Speed);
                             var rule = new QueueSimple
                             {
-                                MaxLimit = $"{clientData.Speed}M/{clientData.Speed}M",
+                                MaxLimit = TikField<TikRatePair?>.FromWire(CreateRawSpeed(clientData.Speed)),
                                 Name = clientData.Login,
                                 Queue = "default/default",
-                                Target = clientData.Address
+                                Target = TikField<TikValueList<string>>.FromWire(CreateRawAddress(clientData))
                             };
                             connection.Save(rule);
                         }
@@ -94,13 +91,13 @@ namespace NetworkUtils.Services
 
         private static string CreateRawSpeed(int speed)
         {
-            var routerFormat = speed * 1000000;
+            var routerFormat = speed * 1000000L;
             return $"{routerFormat}/{routerFormat}";
         }
 
         private void RemoveShaperRule(ITikConnection connection, QueueSimple rule)
         {
-            _logger.LogDebug("rule with coment: {0}, Target {1}, MaxLimit: {2} will be removed", rule.Comment, rule.Target, rule.MaxLimit);
+            _logger.LogDebug("rule with coment: {0}, Target {1}, MaxLimit: {2} will be removed", rule.Comment, rule.Target.RawValue, rule.MaxLimit.RawValue);
             connection.Delete(rule);
         }
     }

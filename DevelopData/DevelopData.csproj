@@ -1,14 +1,6 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
-    <PropertyGroup>
-        <TargetFramework>netcoreapp2.2</TargetFramework>
-        <RuntimeFrameworkVersion>2.2.8</RuntimeFrameworkVersion>
-        <RuntimeIdentifiers>linux-x64</RuntimeIdentifiers>
-    </PropertyGroup>
-
-    <ItemGroup>
-      <ProjectReference Include="..\Db\Db.csproj" />
-      <ProjectReference Include="..\Domain\Domain.csproj" />
-    </ItemGroup>
-
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Db\Db.csproj" />
+    <ProjectReference Include="..\Domain\Domain.csproj" />
+  </ItemGroup>
 </Project>

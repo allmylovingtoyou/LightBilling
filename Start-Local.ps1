@@ -5,7 +5,6 @@ function Invoke-DesktopDocker {
     if ($LASTEXITCODE -ne 0) { throw "Docker failed ($LASTEXITCODE)" }
 }
 Invoke-DesktopDocker info --format '{{.ServerVersion}}'
-$archive = Join-Path $PSScriptRoot '..\lightbilling-images.tar.gz'
 if (!(Test-Path .env)) {
     $bytes = New-Object byte[] 24
     $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
@@ -13,15 +12,7 @@ if (!(Test-Path .env)) {
     'POSTGRES_PASSWORD=' + ([BitConverter]::ToString($bytes) -replace '-','') |
         Set-Content .env -Encoding ascii
 }
-if (Test-Path $archive) {
-    if ((Get-FileHash $archive).Hash -ne 'd70cc0863b7dfb7710d30d44814eba2f7136bd0e49dc27b68cb6263b8270fdb2') {
-        throw 'Unexpected Docker image archive checksum'
-    }
-    Invoke-DesktopDocker load -i $archive
-} else {
-    Invoke-DesktopDocker compose build
-    Invoke-DesktopDocker compose pull db
-}
+Invoke-DesktopDocker compose build
 Invoke-DesktopDocker compose up -d --no-build --pull never
 $url = 'http://127.0.0.1:18080/'
 for ($attempt = 0; $attempt -lt 45; $attempt++) {

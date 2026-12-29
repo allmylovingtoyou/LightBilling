@@ -1,5 +1,4 @@
 using System;
-using System.Runtime.Serialization;
 
 namespace LightBilling.Extensions
 {
@@ -21,9 +20,6 @@ namespace LightBilling.Extensions
                 : base(error, exception) {
             }
 
-            /// <inheritdoc />
-            protected NotFoundException(SerializationInfo info, StreamingContext context) : base(info, context) {
-            }
 
         }
     }

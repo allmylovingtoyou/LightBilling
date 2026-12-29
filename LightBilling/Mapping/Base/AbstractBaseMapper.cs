@@ -1,38 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
-using AutoMapper;
 
-namespace LightBilling.Mapping.Base
+namespace LightBilling.Mapping.Base;
+
+public abstract class AbstractBaseMapper<TEntity, TDto>
 {
-    public abstract class AbstractBaseMapper<TE,TD>
-    {
-        private readonly IMapper _mapper;
-
-        public AbstractBaseMapper(IMapper mapper)
-        {
-            _mapper = mapper;
-        }
-        
-        public virtual TD ToDto(TE entity)
-        {
-            return _mapper.Map<TD>(entity);
-        }
-        
-        public virtual TE ToEntity(TD dto)
-        {
-            return _mapper.Map<TE>(dto);
-        }
-
-        public virtual List<TD> ToDto(IEnumerable<TE> entities)
-        {
-            return entities.Select(ToDto)
-                .ToList();
-        }
-        
-        public virtual List<TE> ToEntity(IEnumerable<TD> dtos)
-        {
-            return dtos.Select(ToEntity)
-                .ToList();
-        }
-    }
+    public abstract TDto ToDto(TEntity entity);
+    public abstract TEntity ToEntity(TDto dto);
+    public List<TDto> ToDto(IEnumerable<TEntity> entities) => entities.Select(ToDto).ToList();
+    public List<TEntity> ToEntity(IEnumerable<TDto> dtos) => dtos.Select(ToEntity).ToList();
 }

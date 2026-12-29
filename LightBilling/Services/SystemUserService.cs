@@ -1,10 +1,10 @@
+using LightBilling.Mapping;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Api.Requests;
 using Api.Responses;
 using Api.User;
-using AutoMapper;
 using Db;
 using Domain.User;
 using LightBilling.Interfaces;
@@ -15,9 +15,9 @@ namespace LightBilling.Services
     public class SystemUserService : ISystemUserService
     {
         private readonly ILogger<SystemUserService> _logger;
-        private readonly IMapper _mapper;
+        private readonly SystemUserMapper _mapper;
 
-        public SystemUserService(ILogger<SystemUserService> logger,  IMapper mapper)
+        public SystemUserService(ILogger<SystemUserService> logger,  SystemUserMapper mapper)
         {
             _logger = logger;
             _mapper = mapper;
@@ -25,7 +25,7 @@ namespace LightBilling.Services
 
         public Task<PageResponse<SystemUserDto>> GetPage(PageRequest<SystemUserFilter> request)
         {
-            _logger.LogDebug(nameof(GetPage) + " request: {@request}", request);   
+            _logger.LogDebug(nameof(GetPage) + " request: {@request}", request);
             using (var db = new ApplicationDbContext())
             {
                 var total = db.SystemUsers.Count();
@@ -33,7 +33,7 @@ namespace LightBilling.Services
 
                 var result = new PageResponse<SystemUserDto>
                 {
-                    Data = _mapper.Map<List<SystemUserDto>>(dbResult),
+                    Data = _mapper.ToDto(dbResult),
                     Total = total
                 };
 
@@ -43,14 +43,14 @@ namespace LightBilling.Services
 
         public async Task<SystemUserDto> CreateUser(SystemUserDto request)
         {
-            var domain = _mapper.Map<SystemUser>(request);
+            var domain = _mapper.ToEntity(request);
 
             using (var db = new ApplicationDbContext())
             {
                 var result = await db.SystemUsers.AddAsync(domain);
                 await db.SaveChangesAsync();
 
-                return _mapper.Map<SystemUserDto>(result.Entity);
+                return _mapper.ToDto(result.Entity);
             }
         }
     }

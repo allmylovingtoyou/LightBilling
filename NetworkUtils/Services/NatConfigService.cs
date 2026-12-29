@@ -18,7 +18,6 @@ namespace NetworkUtils.Services
     {
         private readonly ILogger<NatConfigService> _logger;
         private readonly RouterConfig _routerConfig;
-        private readonly RouterUtils _routerUtils;
         private const string SrcNatChain = "srcnat";
         private const string DstNatChain = "dstnat";
         private const string SrcNatAction = "src-nat";
@@ -41,7 +40,6 @@ namespace NetworkUtils.Services
         {
             _logger = logger;
             _routerConfig = routerConfig.CurrentValue;
-            _routerUtils = new RouterUtils(logger);
         }
 
         public void Generate()
@@ -59,11 +57,10 @@ namespace NetworkUtils.Services
                 var allGrey = activeClients.Select(x => x.GreyAddress)
                     .ToImmutableHashSet();
 
-                using (var connection = ConnectionFactory.CreateConnection(TikConnectionType.Api))
+                var setup = new TikConnectionSetup(_routerConfig.Host, _routerConfig.Username, _routerConfig.Password);
+                using (var connection = setup.CreateUnopened(TikConnectionType.Api))
                 {
-                    connection.OnReadRow += _routerUtils.Connection_OnReadRow; // logging commands to cosole
-                    connection.OnWriteRow += _routerUtils.Connection_OnWriteRow; // logging commands to cosole
-                    connection.Open(_routerConfig.Host, _routerConfig.Username, _routerConfig.Password);
+                    setup.Open(connection);
                     var natRules = connection.LoadAll<FirewallNat>()
                         .ToList();
                     RemoveNotActualRules(natRules, allGrey, connection);
@@ -187,16 +184,16 @@ namespace NetworkUtils.Services
         private List<FirewallNat> GetToRemoveOldDstRules(List<FirewallNat> natRules, ImmutableHashSet<GreyAddress> allGrey)
         {
             return natRules
-                .Where(rule => !rule.Comment.Contains("iddqd"))
+                .Where(rule => !rule.Comment.GetValueOrDefault("").Contains("iddqd"))
                 // .Where(rule => rule.Action == DstNatAction)
-                .Where(rule => rule.ToAddresses.Contains(oldPrefix))
+                .Where(rule => rule.ToAddresses.GetValueOrDefault("").Contains(oldPrefix))
                 .ToList();
         }
 
         private static List<FirewallNat> ToRemoveSrcRules(List<FirewallNat> natRules, ImmutableHashSet<GreyAddress> allGrey)
         {
             return natRules
-                .Where(rule => !rule.Comment.Contains("iddqd"))
+                .Where(rule => !rule.Comment.GetValueOrDefault("").Contains("iddqd"))
                 .Where(rule => rule.Action == SrcNatAction)
                 .Where(rule => allGrey.All(address => address.Address != rule.SrcAddress))
                 .ToList();
@@ -205,7 +202,7 @@ namespace NetworkUtils.Services
         private static List<FirewallNat> GetToRemoveDstRules(List<FirewallNat> natRules, ImmutableHashSet<GreyAddress> allGrey)
         {
             return natRules
-                .Where(rule => !rule.Comment.Contains("iddqd"))
+                .Where(rule => !rule.Comment.GetValueOrDefault("").Contains("iddqd"))
                 .Where(rule => rule.Action == DstNatAction)
                 .Where(rule => allGrey.All(x => x.Address != rule.ToAddresses))
                 .ToList();

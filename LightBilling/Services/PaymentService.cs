@@ -69,7 +69,7 @@ namespace LightBilling.Services
                 }
                 catch (Exception exception)
                 {
-                    _logger.LogError($"{nameof(WithdrawMonthlyFee)}", exception);
+                    _logger.LogError(exception, "Monthly fee withdrawal failed");
                     throw;
                 }
             }
@@ -78,9 +78,9 @@ namespace LightBilling.Services
         private async Task<List<BalanceDto>> WithdrawMonthlyFee(ApplicationDbContext db)
         {
             var dbResult = db.Clients
-                .Include(x => x.JoinTariffs)
+                .Include(x => x.JoinTariffs).ThenInclude(join => join.Tariff)
                 .Where(x => !x.IsDeleted)
-                .Where(x => x.IsActive);
+                .Where(x => x.IsActive).ToList();
 
             var balances = new List<BalanceDto>();
             foreach (var client in dbResult)

@@ -4,4 +4,10 @@
 **/*.local.json
 **/.env*
 **/*.user
+**/*.pfx
+**/*.key
+**/*.sql*
+**/*.dump
+**/id_rsa*
+**/Postman
 .git

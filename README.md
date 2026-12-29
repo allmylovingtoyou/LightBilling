@@ -11,7 +11,9 @@ Very light operators billing
 3. Сетевые параметры 
 4. Списание абонентской платы по нажатию кнопки.
 
-Фронтенд https://github.com/pablitopanini/FELightBilling.
+Фронтенд [FELightBilling](https://github.com/allmylovingtoyou/FELightBilling/tree/modernization/frontend).
+
+[Локальный запуск .NET 11 и PostgreSQL в Docker](SMOKE.md)
 
 Написано пара тестов для примера) Сроки и бюджет не позволяли сделать полноценное покрытие.
 
@@ -30,5 +32,5 @@ NAT_WAN_NEW, NAT_NEW_PREFIXES (comma-separated, no spaces) and NAT_OLD_PREFIX.
 Supply the actual site values externally. Network templates use example addresses.
 Do not run NAT or shaper against a live router without reviewing the rules.
 
-Tests drop and recreate LIGHTBILLING_TEST_DB. Run only in isolation with
-ConnectionStrings__db pointing to the same disposable database.
+Integration tests use LIGHTBILLING_TEST_DB to connect to a disposable PostgreSQL server.
+Each fixture creates and drops its own randomly named database. The test role needs CREATEDB.

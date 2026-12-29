@@ -1,43 +1,16 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
-    <PropertyGroup>
-        <OutputType>Exe</OutputType>
-        <TargetFramework>netcoreapp2.2</TargetFramework>
-        <RootNamespace>NetworkUtils</RootNamespace>
-        <RuntimeFrameworkVersion>2.2.8</RuntimeFrameworkVersion>
-        <RuntimeIdentifiers>linux-x64</RuntimeIdentifiers>
-    </PropertyGroup>
-
-    <ItemGroup>
-      <ProjectReference Include="..\Db\Db.csproj" />
-      <ProjectReference Include="..\LightBilling\LightBilling.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <None Remove="templates\shaper_rules_default.sh" />
-      <Content Include="templates\shaper_rules_default.sh">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </Content>
-      <None Remove="templates\ipnat_rules_default.sh" />
-      <Content Include="templates\ipnat_rules_default.sh">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </Content>
-      <None Remove="templates\dhcp.conf" />
-      <Content Include="templates\dhcp.conf">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </Content>
-      <None Remove="appsettings.json" />
-      <Content Include="appsettings.json">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </Content>
-    </ItemGroup>
-
-    <ItemGroup>
-      <PackageReference Include="Microsoft.Extensions.Configuration" Version="2.2.0" />
-      <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="2.2.4" />
-      <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="2.2.0" />
-      <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="2.2.0" />
-      <PackageReference Include="tik4net" Version="3.5.0" />
-    </ItemGroup>
-
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="templates/**/*;appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="tik4net" Version="5.0.3" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Db\Db.csproj" />
+    <ProjectReference Include="..\LightBilling\LightBilling.csproj" />
+  </ItemGroup>
 </Project>

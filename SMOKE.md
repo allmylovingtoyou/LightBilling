@@ -1,37 +1,26 @@
-# LightBilling isolated smoke test
+# LightBilling в Docker Desktop
 
-This runs the legacy .NET Core 2.2 API and React frontend. Use test data only.
-The API has no login check. Do not expose the web port publicly.
-NetworkUtils is excluded. No router or production DB credentials are needed.
+Положите [фронтенд](https://github.com/allmylovingtoyou/FELightBilling/tree/modernization/frontend) из ветки `modernization/frontend` в соседний каталог `../frontend-next`.
 
-Clone https://github.com/allmylovingtoyou/FELightBilling into ../FELightBilling
-next to this worktree. The tested frontend revision is afbcfe8.
-Name this backend directory LightBilling-docker (the web Dockerfile path
-is relative to the frontend build context).
+В PowerShell из каталога бэкенда запустите `.\Start-Local.ps1`. При первом запуске скрипт создаёт локальный `.env` со случайным паролем. Для существующего тома проекта `lightbilling-smoke` сохраните прежний `POSTGRES_PASSWORD` и задайте `BILLING_DATABASE` с именем уже восстановленной базы. По умолчанию используется `billing`. Дамп автоматически не импортируется.
 
-From this directory on a Linux Docker host with Compose v2 or newer:
+Compose собирает API и фронтенд, применяет миграции и открывает [локальный сайт](http://127.0.0.1:18080/). API и PostgreSQL доступны только внутри сети Compose. Авторизации нет. Не открывайте порт сайта в интернет.
 
-    (umask 077; test -f .env || echo POSTGRES_PASSWORD=$(openssl rand -hex 24) > .env)
-    docker compose build
-    docker compose up -d --no-build
-    docker compose ps -a
-    docker compose logs migrate api
-    curl -fsS http://127.0.0.1:18080/
-    curl -fsS -H 'Content-Type: application/json' -d '{"skip":0,"limit":10}' http://127.0.0.1:18080/api/House/House
+Остановка с сохранением тома данных
 
-The migrate job applies pending EF migrations to the dedicated Compose
-database, then exits with code 0. The API starts only after it succeeds.
-PostgreSQL and the API do not publish host ports. To view the UI remotely,
-run this from your workstation and open http://127.0.0.1:18080/:
+```powershell
+docker --context desktop-linux compose stop
+```
 
-    ssh -N -L 127.0.0.1:18080:127.0.0.1:18080 user@server
+## Сборка и тесты
 
-Stop with docker compose down. The named database volume is retained.
-Keep the same .env if reusing the volume.
+Нужны SDK .NET 11 и отдельный сервер PostgreSQL для тестов. Перед запуском тестов задайте переменную окружения `LIGHTBILLING_TEST_DB` со строкой подключения к тестовому серверу. Нужны права создания баз. Без переменной интеграционные тесты пропускаются.
 
-## Docker Desktop on Windows
+```powershell
+dotnet restore LightBilling.sln --locked-mode
+dotnet build LightBilling.sln -c Release --no-restore
+dotnet test LightBillingTests/LightBillingTests.csproj -c Release --no-build
+dotnet package list --vulnerable --include-transitive --no-restore
+```
 
-Run .\Start-Local.ps1 from this directory. The script expects the desktop-linux
-context. It loads the verified local image archive from the parent directory
-if available, otherwise builds from source. It creates a local .env on first
-use and opens the browser after the API responds. No backup is imported.
+Docker собирает NetworkUtils, но не запускает его. Настройки RouterOS описаны в README.
